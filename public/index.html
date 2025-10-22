@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vista EMR Progress Notes Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Source Sans Pro", "Helvetica Neue", "Helvetica", "Roboto", "Arial", sans-serif;
+            line-height: 1.5;
+            color: #1b1b1b;
+            background-color: #f0f0f0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: #005ea2;
+            color: white;
+            padding: 2rem;
+            border-radius: 0;
+            margin-bottom: 2rem;
+            box-shadow: none;
+            border-bottom: 4px solid #0050d8;
+        }
+
+        .header h1 {
+            margin-bottom: 0.5rem;
+            font-size: 2.5rem;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0;
+            border: 1px solid #dfe1e2;
+            border-left: 4px solid #005ea2;
+            box-shadow: none;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #005ea2;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .stat-card p {
+            color: #565c65;
+            font-weight: 400;
+        }
+
+        .controls {
+            background: white;
+            padding: 2rem;
+            border-radius: 0;
+            margin-bottom: 2rem;
+            border: 1px solid #dfe1e2;
+            box-shadow: none;
+        }
+
+        .controls h2 {
+            margin-bottom: 1rem;
+            color: #1b1b1b;
+            font-weight: 700;
+        }
+
+        .search-section {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 300px;
+            padding: 0.8rem;
+            border: 2px solid #71767a;
+            border-radius: 0;
+            font-size: 1rem;
+            font-family: "Source Sans Pro", "Helvetica Neue", "Helvetica", "Roboto", "Arial", sans-serif;
+        }
+
+        .search-input:focus {
+            outline: 2px solid #005ea2;
+            outline-offset: 0;
+            border-color: #005ea2;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 0;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            font-weight: 700;
+            font-family: "Source Sans Pro", "Helvetica Neue", "Helvetica", "Roboto", "Arial", sans-serif;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #005ea2;
+            color: white;
+            border: 2px solid #005ea2;
+        }
+
+        .btn-primary:hover {
+            background: #0050d8;
+            border-color: #0050d8;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #005ea2;
+            border: 2px solid #005ea2;
+        }
+
+        .btn-secondary:hover {
+            background: #f0f0f0;
+            color: #0050d8;
+            border-color: #0050d8;
+        }
+
+        .btn-success {
+            background: #00a91c;
+            color: white;
+            border: 2px solid #00a91c;
+        }
+
+        .btn-success:hover {
+            background: #008817;
+            border-color: #008817;
+        }
+
+        .btn:disabled,
+        .btn[disabled] {
+            background: #c9c9c9;
+            border-color: #c9c9c9;
+            color: #71767a;
+            cursor: not-allowed;
+            opacity: 1;
+        }
+
+        .btn:focus {
+            outline: 2px solid #fd0;
+            outline-offset: 2px;
+        }
+
+        .processing-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .processing-status {
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+
+        .status-idle {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-processing {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            height: calc(100vh - 400px);
+        }
+
+        .notes-list {
+            background: white;
+            border-radius: 0;
+            border: 1px solid #dfe1e2;
+            box-shadow: none;
+            overflow: hidden;
+        }
+
+        .notes-list h2 {
+            padding: 1.5rem;
+            background: #f0f0f0;
+            margin: 0;
+            border-bottom: 1px solid #dfe1e2;
+            color: #1b1b1b;
+            font-weight: 700;
+        }
+
+        .notes-container {
+            height: 100%;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .note-item {
+            padding: 1rem;
+            border: 1px solid #dfe1e2;
+            border-radius: 0;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+        }
+
+        .note-item:hover {
+            background: #f0f0f0;
+            border-left: 4px solid #005ea2;
+        }
+
+        .note-item.selected {
+            background: #e7f6f8;
+            border-left: 4px solid #005ea2;
+            border-color: #005ea2;
+        }
+
+        .note-title {
+            font-weight: 700;
+            color: #1b1b1b;
+            margin-bottom: 0.5rem;
+        }
+
+        .note-meta {
+            font-size: 0.9rem;
+            color: #565c65;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .note-viewer {
+            background: white;
+            border-radius: 0;
+            border: 1px solid #dfe1e2;
+            box-shadow: none;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .note-viewer h2 {
+            padding: 1.5rem;
+            background: #f0f0f0;
+            margin: 0;
+            border-bottom: 1px solid #dfe1e2;
+            color: #1b1b1b;
+            font-weight: 700;
+        }
+
+        .note-content {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: 'Roboto Mono', 'Bitstream Vera Sans Mono', 'Monaco', 'Consolas', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #1b1b1b;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #565c65;
+        }
+
+        .error {
+            background: #f4e3db;
+            color: #b50909;
+            padding: 1rem;
+            border-radius: 0;
+            border: 1px solid #f39268;
+            border-left: 4px solid #b50909;
+            margin: 1rem 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #565c65;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 1rem;
+            color: #71767a;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            
+            .note-viewer {
+                min-height: 500px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .search-section {
+                flex-direction: column;
+            }
+            
+            .search-input {
+                min-width: auto;
+            }
+            
+            .processing-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>Vista EMR Progress Notes Viewer</h1>
+                <p>Browse and view unsigned Vista Electronic Medical Record progress notes</p>
+                <div style="font-size: 0.9rem; opacity: 0.8; margin-top: 0.5rem;">U.S. Department of Veterans Affairs</div>
+            </div>
+            <div style="text-align: right; color: white;">
+                <div style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.25rem;" id="headerTotalNotes">-</div>
+                <div style="font-size: 1rem; opacity: 0.9;">Total Unsigned Notes</div>
+            </div>
+        </div>
+
+
+
+        <div class="controls">
+            <h2>Search Controls</h2>
+            
+            <div class="search-section">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search by Patient Name, Last4 SSN, TIU Document IEN, Patient DFN, DUZ, Station, or Author Staff SID...">
+                <button class="btn btn-primary" onclick="searchNotes()">Search</button>
+                <button class="btn btn-secondary" onclick="clearSearch()">Clear</button>
+                <button class="btn btn-secondary" onclick="refreshNotes()">Refresh</button>
+                <button class="btn btn-secondary" onclick="fetchVistaContent()">Fetch Vista Content</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="notes-list">
+                <h2>Notes List</h2>
+                <div class="pagination" id="topPagination"></div>
+                <div class="notes-container" id="notesContainer">
+                    <div class="loading">Loading notes...</div>
+                </div>
+                <div class="pagination" id="bottomPagination"></div>
+            </div>
+
+            <div class="note-viewer">
+                <h2>Note Content</h2>
+                <div class="note-content" id="noteContent">
+                    <div class="empty-state">
+                        <h3>Select a note to view its content</h3>
+                        <p>Click on any note from the list to view its details and Vista content</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
